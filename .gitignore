@@ -12,3 +12,4 @@ app/android/.gradle/
 app/android/local.properties
 app/.flutter-plugins*
 *.log
+releases/*.apk

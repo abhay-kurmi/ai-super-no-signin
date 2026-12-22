@@ -1,0 +1,14 @@
+.env
+*.db
+*.sqlite
+__pycache__/
+.pytest_cache/
+.venv/
+backend/data/
+backend/test_uploads/
+app/.dart_tool/
+app/build/
+app/android/.gradle/
+app/android/local.properties
+app/.flutter-plugins*
+*.log

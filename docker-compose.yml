@@ -1,0 +1,40 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ai_super
+      POSTGRES_USER: ai_super
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ai_super_dev_only}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./backend/db/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ai_super"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+
+  api:
+    build: ./backend
+    env_file:
+      - .env.example
+    environment:
+      DATABASE_URL: postgresql://ai_super:${POSTGRES_PASSWORD:-ai_super_dev_only}@db:5432/ai_super
+      REDIS_URL: redis://redis:6379/0
+    ports:
+      - "8000:8000"
+    volumes:
+      - uploads_data:/app/data/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+volumes:
+  pg_data:
+  uploads_data:
